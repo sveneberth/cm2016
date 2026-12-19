@@ -7,7 +7,7 @@ from datetime import datetime
 from statistics import median
 
 SERIAL = "/dev/ttyUSB0"
-window_size = 60 # window size for median calculation
+window_size = 1 # window size for median calculation
 
 # Open serial device for reading, it is 19200 baud, 8N1
 ser = serial.Serial(SERIAL, 19200)
@@ -126,7 +126,7 @@ while True:
                 f[slot].flush()
                 old_values[slot] = values[slot]
 
-                    
+
     # and a 16 byte CRC follows
     crc = ser.read(2)
     # the way the CRC16 is calculated is unknown to me, it either is a very uncommon one or it is initialized in a different way. The Visual Basic software from Conrad doesn't check for it, it only tests the header
