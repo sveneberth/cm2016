@@ -97,3 +97,9 @@ ENV/
 
 # mypy
 .mypy_cache/
+
+# JetBrains IDE
+.idea/
+
+# Logs written by readCM2016.py
+*.csv
