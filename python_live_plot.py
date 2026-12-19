@@ -6,6 +6,42 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.animation import FuncAnimation
 import sys
+from pathlib import Path
+
+LOGGER_SCRIPT = "readCM2016.py"
+
+
+def logger_running() -> bool:
+    """Check whether a Python process is running :data:`LOGGER_SCRIPT`.
+
+    :return: ``True`` if such a process is listed in ``/proc``
+    """
+    for cmdline in Path("/proc").glob("[0-9]*/cmdline"):
+        try:
+            args = [Path(arg.decode(errors="replace")).name for arg in cmdline.read_bytes().split(b"\0") if arg]
+        except OSError:  # process vanished while scanning
+            continue
+        if args and args[0].startswith("python") and LOGGER_SCRIPT in args[1:]:
+            return True
+    return False
+
+
+if len(sys.argv) < 2:
+    script = Path(sys.argv[0]).name
+    newest_per_slot: dict[str, Path] = {}
+    # Log file names end with a sortable start timestamp, so the last one per slot is the newest.
+    for csv in sorted(Path.cwd().glob("CM2016_log_S*_*.csv")):
+        newest_per_slot[csv.name.split("_")[2]] = csv
+    hint = "\n".join(f"  python {script} {csv.name}" for csv in newest_per_slot.values())
+    sys.exit(f"Missing CSV file. Usage: python {script} <csv file>\n"
+             f"Newest log per slot in {Path.cwd()}:\n"
+             f"{hint or '  (no CM2016_log_*.csv found)'}")
+
+# The plot only re-reads the CSV; without the logger it would silently stay frozen.
+# The check relies on /proc and is skipped on systems without it (e.g. macOS).
+if Path("/proc").is_dir() and not logger_running():
+    sys.exit(f"{LOGGER_SCRIPT} is not running, so the CSV file will not be updated.\n"
+             f"Start it first in a second terminal: python {LOGGER_SCRIPT}")
 
 color1 = 'tab:red'
 color2 = 'tab:blue'
